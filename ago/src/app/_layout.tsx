@@ -45,6 +45,7 @@ export default function RootLayout() {
             <Stack.Screen name="archive" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="stats" />
+            <Stack.Screen name="pro" />
           </Stack.Protected>
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen name="onboarding" />

@@ -73,6 +73,7 @@ export default function ItemScreen() {
   const every = item ? expected(item) : null;
   const guessed = item ? typicalInterval(item) : null;
   const next = item ? nextDue(item) : null;
+  const pickedDays = daysSince(pickDate.toISOString());
 
   const category = item ? CATEGORIES.find((c) => c.id === item.category) : undefined;
 
@@ -250,10 +251,14 @@ export default function ItemScreen() {
         </View>
       </ScrollView>
 
-      <Sheet visible={picking} title={moving ? "Перенести на" : "Когда это было"} onClose={() => setPicking(false)}>
+      <Sheet visible={picking} title={moving ? "Изменить дату отметки" : "Когда это было?"} onClose={() => setPicking(false)}>
         <Calendar value={pickDate} onChange={setPickDate} />
         <Txt className="mt-4 text-center text-[15px] text-t2">
-          {dateLabel(pickDate.toISOString())}, {daysSince(pickDate.toISOString())} {daysWord(daysSince(pickDate.toISOString()))} назад
+          {pickedDays === 0
+            ? "Сегодня"
+            : pickedDays === 1
+              ? "Вчера"
+              : `${dateLabel(pickDate.toISOString())} · ${pickedDays} ${daysWord(pickedDays)} назад`}
         </Txt>
         <View className="mt-6">
           <Pill
@@ -275,7 +280,7 @@ export default function ItemScreen() {
               put(at.toISOString(), "Отмечено: " + dateLabel(at.toISOString()));
             }}
           >
-            {moving ? "Перенести" : "Отметить"}
+            {moving ? "Перенести отметку" : "Отметить эту дату"}
           </Pill>
         </View>
       </Sheet>
@@ -285,7 +290,7 @@ export default function ItemScreen() {
           label="Что было в тот раз"
           value={noteDraft}
           onChangeText={setNoteDraft}
-          placeholder="У Иры, 3000"
+          placeholder="Например, мастер позвонил или линзы Biofinity"
           autoCapitalize="sentences"
           multiline
         />

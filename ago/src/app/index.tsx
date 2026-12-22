@@ -3,7 +3,7 @@
 // идут по сроку: что пора, что скоро, что недавно.
 
 import { useFocusEffect, useRouter } from "expo-router";
-import { Archive, Clock, Ellipsis, LayoutGrid, Plus, Rows3, Search, Settings } from "lucide-react-native";
+import { Archive, Check, Clock, Ellipsis, Plus, Rows3, Search, Settings } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,23 +16,24 @@ import { Menu } from "../components/Menu";
 import { toast } from "../components/Toast";
 import { Chip, Empty, Txt } from "../components/ui";
 import { haptic } from "../lib/haptics";
+import { ACHIEVEMENT_MILESTONES } from "../lib/achievements";
 import {
   addItem, daysAgoIso, daysOf, expected, mark, orderBy, readItems, removeItem, restoreItem, status,
   unmark, type Item,
 } from "../lib/items";
 import { setPref, usePrefs, type View as ListView } from "../lib/prefs";
-import { daysWord, everyLabel } from "../lib/time";
+import { daysWord, everyLabel, marksWord } from "../lib/time";
 import { C } from "../theme/tokens";
 
 const SUGGEST = [
-  "Линзы",
-  "Шторы",
-  "Стоматолог",
-  "Зубная щётка",
-  "Бабушка",
-  "Цветы",
-  "Фильтр для воды",
-  "Маска",
+  "Заменить линзы",
+  "Постирать шторы",
+  "Визит к стоматологу",
+  "Поменять зубную щётку",
+  "Позвонить бабушке",
+  "Полить цветы",
+  "Заменить фильтр для воды",
+  "Нанести маску",
 ];
 
 /** Поиск появляется, когда список перестаёт умещаться в голове. */
@@ -42,6 +43,11 @@ const BUSY = 8;
 const TAP = { width: 44, height: 44, alignItems: "center", justifyContent: "center" } as const;
 
 const VIEW_LABEL: Record<ListView, string> = { rows: "Строки", big: "Крупно", tiles: "Плитки" };
+const VIEW_DETAIL: Record<ListView, string> = {
+  rows: "Компактный список с быстрыми отметками",
+  big: "Одна крупная карточка в строке",
+  tiles: "Две карточки рядом",
+};
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -62,10 +68,11 @@ export default function Home() {
   const done = (item: Item) => {
     haptic("success");
     const at = daysAgoIso();
+    const achievement = ACHIEVEMENT_MILESTONES.find((milestone) => milestone === item.marks.length + 1);
     mark(item.id, at)
       .then(setItems)
       .then(() =>
-        toast.success("Отмечено сегодня", {
+        toast.success(achievement ? `Достижение: ${achievement} ${marksWord(achievement)} у «${item.title}»` : "Отмечено сегодня", {
           action: { label: "Отменить", onPress: () => unmark(item.id, at).then(setItems).catch(() => {}) },
         }),
       )
@@ -96,7 +103,8 @@ export default function Home() {
   const groups: { title: string; items: Item[] }[] = [
     { title: "Пора", items: list.filter((i) => status(i) === "due") },
     { title: "Скоро", items: list.filter((i) => status(i) === "soon") },
-    { title: "Недавно", items: list.filter((i) => status(i) === "ok" || status(i) === "none") },
+    { title: "Пока рано", items: list.filter((i) => status(i) === "ok") },
+    { title: "Срок не задан", items: list.filter((i) => status(i) === "none") },
   ].filter((g) => g.items.length > 0);
 
   return (
@@ -223,16 +231,18 @@ export default function Home() {
         anchor={{ top: insets.top + 50, left: 16 }}
         items={[
           { label: "Личное", checked: true },
-          { label: "Работа", locked: true },
-          { label: "Новый профиль", locked: true },
+          { label: "Работа", locked: true, onPress: () => router.push("/pro") },
+          { label: "Новый профиль", locked: true, onPress: () => router.push("/pro") },
         ]}
       />
       <Menu
         visible={menu === "view"}
         onClose={() => setMenu(null)}
         anchor={{ bottom: Math.max(insets.bottom, 12) + 56, left: 16 }}
+        title="Вид списка"
         items={(["rows", "big", "tiles"] as ListView[]).map((v) => ({
           label: VIEW_LABEL[v],
+          detail: VIEW_DETAIL[v],
           checked: prefs.view === v,
           onPress: () => setPref("view", v),
         }))}
@@ -257,23 +267,20 @@ function Row({ item, onOpen, onDone, onDrop }: { item: Item; onOpen: () => void;
   const every = expected(item);
   const over = status(item) === "due";
   return (
-    <Pressable
-      onPress={onOpen}
-      onLongPress={onDrop}
-      style={({ pressed }) => ({
-        flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-        paddingHorizontal: 18, paddingVertical: 17,
-        backgroundColor: pressed ? "rgba(255,255,255,0.06)" : "transparent",
-      })}
-    >
-      <View style={{ flexShrink: 1, gap: 2 }}>
-        <Txt numberOfLines={1} className="text-[17px]">{item.title}</Txt>
-        {every ? <Txt className="text-[13px] text-t2">{everyLabel(every)}</Txt> : null}
-      </View>
-      <Txt className={`font-m600 text-[17px] ${over ? "text-lime" : ""}`}>
-        {d == null ? "ни разу" : `${d} ${daysWord(d)}`}
-      </Txt>
-    </Pressable>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
+      <Pressable onPress={onOpen} onLongPress={onDrop} style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 48, opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ flex: 1, flexShrink: 1, gap: 2 }}>
+          <Txt numberOfLines={1} className="text-[16px]">{item.title}</Txt>
+          {every ? <Txt numberOfLines={1} className="text-[12px] text-t2">{everyLabel(every)}</Txt> : null}
+        </View>
+        <Txt className={`font-m600 text-[16px] ${over ? "text-lime" : ""}`}>
+          {d == null ? "ни разу" : `${d} ${daysWord(d)}`}
+        </Txt>
+      </Pressable>
+      <GlassRound size={40} onPress={onDone} label={`Отметить сегодня: ${item.title}`}>
+        <Check size={19} color={C.t1} absoluteStrokeWidth strokeWidth={1.8} />
+      </GlassRound>
+    </View>
   );
 }
 

@@ -1,9 +1,9 @@
 {
   "expo": {
     "name": "Ago",
-    "slug": "ago",
+    "slug": "whydrop",
     "scheme": "ago",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -17,10 +17,14 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleLocalizations": ["ru"]
+        "CFBundleLocalizations": [
+          "ru"
+        ]
       },
       "entitlements": {
-        "com.apple.security.application-groups": ["group.app.ago.ios"]
+        "com.apple.security.application-groups": [
+          "group.app.ago.ios"
+        ]
       },
       "appleTeamId": "ЗАМЕНИ_НА_TEAM_ID"
     },
@@ -47,6 +51,38 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "bundleIdentifier": "app.ago.ios.widget",
+                  "targetName": "Ago",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.app.ago.ios"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "a9f512ef-a205-49b8-9521-36b433c84cf8"
+      }
+    },
+    "owner": "charlott4kas-team",
+    "updates": {
+      "url": "https://u.expo.dev/a9f512ef-a205-49b8-9521-36b433c84cf8"
+    },
+    "android": {}
   }
 }

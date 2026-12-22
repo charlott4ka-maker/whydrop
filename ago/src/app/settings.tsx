@@ -4,7 +4,7 @@
 
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
-import { BarChart3, BookOpen, Download, Lock, Rows3, Share2, SlidersHorizontal, Trash2, Vibrate } from "lucide-react-native";
+import { BarChart3, BookOpen, Crown, Download, Lock, Rows3, Share2, SlidersHorizontal, Trash2, Vibrate } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -82,7 +82,7 @@ export default function SettingsScreen() {
     setPaste("");
     Alert.alert(
       "Восстановить копию?",
-      `В копии ${read.length}. Сейчас в списке ${items.length}. Текущий список будет заменён.`,
+      `В копии ${read.length} ${itemWord(read.length)}. Сейчас в списке ${items.length} ${itemWord(items.length)}. Текущий список будет заменён.`,
       [
         { text: "Отмена", style: "cancel" },
         {
@@ -119,7 +119,11 @@ export default function SettingsScreen() {
           <SettingsCell icon={Rows3} label="Вид списка" value={VIEW_LABEL[prefs.view]} onPress={() => setMenu("view")} />
         </SettingsGroup>
 
-        <SettingsGroup footer="Копия это обычный текст, её можно отправить себе в заметки.">
+        <SettingsGroup title="Подписка">
+          <SettingsCell icon={Crown} label="Ago Pro" value="Подробнее" onPress={() => router.push("/pro")} />
+        </SettingsGroup>
+
+        <SettingsGroup footer="Отправь копию себе в заметки. Чтобы вернуть данные, вставь её текст в «Восстановить из текста».">
           <SettingsCell icon={Share2} label="Резервная копия" onPress={backup} />
           <SettingsCell icon={Download} label="Восстановить из текста" onPress={() => setRestoring(true)} />
         </SettingsGroup>
@@ -160,8 +164,10 @@ export default function SettingsScreen() {
         visible={menu === "view"}
         onClose={() => setMenu(null)}
         anchor={{ top: insets.top + 180, right: 16 }}
+        title="Вид списка"
         items={(["rows", "big", "tiles"] as ListView[]).map((k) => ({
           label: VIEW_LABEL[k],
+          detail: VIEW_DETAIL[k],
           checked: prefs.view === k,
           onPress: () => setPref("view", k),
         }))}
@@ -171,17 +177,17 @@ export default function SettingsScreen() {
 
       <Sheet visible={restoring} title="Восстановить из копии" onClose={() => setRestoring(false)}>
         <Field
-          label="Вставь сюда текст копии"
+          label="Текст резервной копии"
           value={paste}
           onChangeText={setPaste}
-          placeholder={'{ "app": "kogda", ... }'}
+          placeholder="Вставь сюда текст, который сохранила раньше"
           autoCapitalize="none"
           multiline
         />
         <Txt className="mb-6 text-[15px] leading-[20px] text-t2">
           Текущий список будет заменён целиком. Перед заменой приложение спросит ещё раз и покажет, сколько пунктов в копии.
         </Txt>
-        <Pill full onPress={restore}>Проверить копию</Pill>
+        <Pill full onPress={restore}>Проверить и продолжить</Pill>
       </Sheet>
     </View>
   );
@@ -189,6 +195,19 @@ export default function SettingsScreen() {
 
 const SORT_LABEL: Record<Sort, string> = { due: "По сроку", recent: "По давности", alpha: "По алфавиту" };
 const VIEW_LABEL: Record<ListView, string> = { rows: "Строки", big: "Крупно", tiles: "Плитки" };
+const VIEW_DETAIL: Record<ListView, string> = {
+  rows: "Компактный список с быстрыми отметками",
+  big: "Одна крупная карточка в строке",
+  tiles: "Две карточки рядом",
+};
+
+function itemWord(n: number): string {
+  const lastTwo = n % 100;
+  const last = n % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return "пунктов";
+  if (last === 1) return "пункт";
+  return last >= 2 && last <= 4 ? "пункта" : "пунктов";
+}
 
 function PrivacySheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const blocks: [string, string][] = [

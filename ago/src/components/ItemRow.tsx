@@ -64,18 +64,18 @@ export function ItemRow({ item, view, onDone }: { item: Item; view: ViewKind; on
           {st === "due" ? <View className="mt-1 h-2 w-2 rounded-full" style={{ backgroundColor: C.lime }} /> : null}
         </View>
         {days === null ? (
-          <Txt className="mt-2 font-m700 text-[17px]" style={{ color: accent }}>Ещё ни разу</Txt>
+          <Txt className="mt-3 font-m700 text-[16px]" style={{ color: accent }}>Ещё ни разу</Txt>
         ) : (
-          <View className="mt-2 flex-row items-baseline gap-2">
+          <View className="mt-3">
             <Counter
               value={days}
               className="font-m800"
-              style={{ fontSize: 30, letterSpacing: -1, color: accent, fontVariant: ["tabular-nums"] }}
+              style={{ fontSize: 30, lineHeight: 36, letterSpacing: -1, color: accent, fontVariant: ["tabular-nums"] }}
             />
-            <Txt className="text-[13px] text-t2">{a.unit}</Txt>
+            <Txt numberOfLines={1} className="mt-0.5 text-[12px] text-t2">{a.unit}</Txt>
           </View>
         )}
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: C.line, marginVertical: 12 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: C.line, marginVertical: 10 }} />
         <View className="flex-row items-center justify-between gap-2">
           <Txt numberOfLines={1} className="flex-1 text-[13px] text-t3" style={{ fontVariant: ["tabular-nums"] }}>
             {last ? dateShort(last.at) : "нет отметок"}
